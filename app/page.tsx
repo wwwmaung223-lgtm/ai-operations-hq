@@ -198,13 +198,15 @@ export default function Home() {
         <div className="workspace-switch"><div className="workspace-avatar">M</div><div><strong>Owner workspace</strong><span>{userEmail || "Personal HQ"}</span></div><ChevronDown size={15}/></div>
         <div className="nav-label">WORKSPACE</div>
         <nav className="nav-list">{[["Overview",LayoutDashboard],["AI Team",Bot],["Tasks & workflows",Workflow],["Projects",FolderGit2],["Results Vault",FileImage]].map(([label,Icon])=>{const I=Icon as typeof LayoutDashboard;return <button key={label as string} className={`nav-item ${active===label?"active":""}`} onClick={()=>{setActive(label as string);setMenuOpen(false);}}><I size={17}/><span>{label as string}</span>{label==="Tasks & workflows"&&<span className="nav-count">{tasks.length}</span>}</button>;})}</nav>
-        <div className="nav-label second-label">SYSTEM</div><nav className="nav-list"><button className="nav-item" onClick={()=>setActive("System health")}><Gauge size={17}/><span>System health</span></button><button className="nav-item" onClick={()=>setActive("Security & approvals")}><ShieldCheck size={17}/><span>Security & approvals</span></button></nav>
+        <div className="nav-label second-label">SYSTEM</div><nav className="nav-list"><button className={`nav-item ${active==="System health"?"active":""}`} onClick={()=>{setActive("System health");setMenuOpen(false);}}><Gauge size={17}/><span>System health</span></button><button className={`nav-item ${active==="Security & approvals"?"active":""}`} onClick={()=>{setActive("Security & approvals");setMenuOpen(false);}}><ShieldCheck size={17}/><span>Security & approvals</span></button></nav>
         <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><div><strong>Owner-controlled</strong><span>Approval gates for sensitive actions.</span></div><ArrowUpRight size={15}/></div><div className="profile"><div className="profile-avatar">M</div><div><strong>{userEmail || "Workspace owner"}</strong><span>Administrator</span></div><button className="icon-button" onClick={signOut} aria-label="Sign out"><LogOut size={16}/></button></div></div>
       </aside>
       {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={()=>setMenuOpen(false)}/>}
       <section className="main-panel">
-        <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={()=>setMenuOpen(true)} aria-label="Open menu"><Menu size={20}/></button><span className="breadcrumb">Workspace</span><span className="crumb-slash">/</span><strong>{active}</strong></div><div className="topbar-right"><div className="system-pill"><span className="status-dot"/>{token?"Connected":"Sign in required"}</div><button className="icon-button" aria-label="Search"><Search size={18}/></button><div className="top-avatar">M</div></div></header>
+        <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={()=>setMenuOpen(true)} aria-label="Open menu"><Menu size={20}/></button><span className="breadcrumb">Workspace</span><span className="crumb-slash">/</span><strong>{active}</strong></div><div className="topbar-right"><div className="system-pill"><span className="status-dot"/>{token?"Session active":"Sign in required"}</div><button className="icon-button" aria-label="Search"><Search size={18}/></button><div className="top-avatar">M</div></div></header>
         <div className="content">
+{active === "Overview" ? (
+          <>
           <div className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR AI OPERATIONS CENTER</div><h1>Build with your <span>AI team.</span></h1><p>Give an instruction. Your team will plan, coordinate, and report.</p></div><div className="date-chip"><Activity size={15}/> Owner-controlled workspace</div></div>
           <section className="panel-card collective-card">
             <div className="panel-heading">
@@ -245,6 +247,70 @@ export default function Home() {
             <section className="panel-card team-card"><div className="panel-heading"><div><h3>Meet your AI team</h3><p>Specialists loaded from the database.</p></div><span className="step-count">{agents.length}/12</span></div><div className="agent-list">{agents.slice(0,6).map(agent=><div className="agent-row" key={agent.id}><div className="agent-avatar violet">{agent.name.split(" ").map(x=>x[0]).join("").slice(0,2)}</div><div className="agent-copy"><strong>{agent.name}</strong><span>{agent.agent_role}</span></div><span className="ready-tag">{agent.status}</span></div>)}{token&&agents.length===0&&<p className="note">No agent roster returned for this account.</p>}</div></section></div>
           <section className="panel-card history-card"><div className="panel-heading"><div><h3>Recent tasks</h3><p>Saved to your private Operations database.</p></div><span className="step-count">{tasks.length} RECORDS</span></div>{tasks.length===0?<p className="empty-state">{token?"No tasks yet. Start your first AI Team task above.":"Sign in to see your saved tasks."}</p>:<div className="task-list">{tasks.slice(0,8).map(task=><div className="task-row" key={task.id}><div className="task-copy"><strong>{task.title}</strong><span>{new Date(task.created_at).toLocaleString()} · {task.priority}</span></div><span className={`task-status ${task.status}`}>{task.status.replace("_"," ")}</span></div>)}</div>}</section>
           <div className="notice-bar"><div className="notice-symbol"><Activity size={16}/></div><div><strong>System status</strong><span>{notice}</span></div></div>
+
+          </>
+        ) : active === "System health" ? (
+          <>
+            <div className="welcome-row"><div><div className="eyebrow"><Activity size={14}/> SYSTEM STATUS</div><h1>System <span>health.</span></h1><p>Verified configuration status. Blocked items are not presented as working features.</p></div></div>
+            <div className="metrics-grid">
+              <div className="metric-card"><div className="metric-top"><span>Application</span><CheckCircle2 size={17}/></div><strong>Built</strong><small>Next.js app exists in GitHub</small></div>
+              <div className="metric-card"><div className="metric-top"><span>n8n dependency</span><ShieldCheck size={17}/></div><strong>Removed</strong><small>New architecture does not require n8n API</small></div>
+              <div className="metric-card"><div className="metric-top"><span>Database</span><Activity size={17}/></div><strong className="health-text">Blocked</strong><small>Operations Supabase project is inactive</small></div>
+              <div className="metric-card"><div className="metric-top"><span>Scheduler</span><Workflow size={17}/></div><strong className="health-text">Not ready</strong><small>No scheduler configured for this system</small></div>
+            </div>
+            <div className="section-heading"><div><h2>Infrastructure checks</h2><p>Current verified state from the rebuild audit.</p></div><span className="muted-label">AUDIT SNAPSHOT</span></div>
+            <section className="panel-card">
+              <div className="task-list">
+                <div className="task-row"><div className="task-copy"><strong>GitHub rebuild branch</strong><span>Isolated branch · no merge to main</span></div><span className="task-status completed">Ready</span></div>
+                <div className="task-row"><div className="task-copy"><strong>Cloudflare Worker runtime</strong><span>Existing Workers inspected; production Workers unchanged</span></div><span className="task-status">Existing</span></div>
+                <div className="task-row"><div className="task-copy"><strong>Supabase Auth and task persistence</strong><span>Cannot test while the dedicated project is inactive</span></div><span className="task-status failed">Blocked</span></div>
+                <div className="task-row"><div className="task-copy"><strong>Cron / scheduled automation</strong><span>Dedicated scheduler has not been created</span></div><span className="task-status failed">Not configured</span></div>
+                <div className="task-row"><div className="task-copy"><strong>Queue and durable retries</strong><span>No queue is currently provisioned for this system</span></div><span className="task-status failed">Not configured</span></div>
+                <div className="task-row"><div className="task-copy"><strong>Payment and delivery</strong><span>Payment settlement and digital delivery remain untested</span></div><span className="task-status failed">Not verified</span></div>
+              </div>
+            </section>
+            <div className="notice-bar"><div className="notice-symbol"><ShieldCheck size={16}/></div><div><strong>Free-only guardrail</strong><span>No paid upgrade, new paid service, database migration, or production deployment is performed without approval.</span></div></div>
+          </>
+        ) : active === "Security & approvals" ? (
+          <>
+            <div className="welcome-row"><div><div className="eyebrow"><ShieldCheck size={14}/> OWNER CONTROL</div><h1>Security & <span>approvals.</span></h1><p>Sensitive operations remain under owner control.</p></div></div>
+            <div className="metrics-grid">
+              <div className="metric-card"><div className="metric-top"><span>Production changes</span><ShieldCheck size={17}/></div><strong>Approval</strong><small>Required before release</small></div>
+              <div className="metric-card"><div className="metric-top"><span>Money movement</span><ShieldCheck size={17}/></div><strong>Approval</strong><small>Payments, refunds, payout settings</small></div>
+              <div className="metric-card"><div className="metric-top"><span>Data deletion</span><ShieldCheck size={17}/></div><strong>Approval</strong><small>No automatic destructive actions</small></div>
+              <div className="metric-card"><div className="metric-top"><span>External messages</span><ShieldCheck size={17}/></div><strong>Approval</strong><small>No unapproved customer outreach</small></div>
+            </div>
+            <div className="section-heading"><div><h2>Approval policy</h2><p>These are enforced design requirements; full runtime enforcement is not yet implemented.</p></div><span className="muted-label">POLICY</span></div>
+            <section className="panel-card"><div className="task-list">
+              <div className="task-row"><div className="task-copy"><strong>Database schema migrations</strong><span>Require explicit owner approval and a verified backup</span></div><span className="task-status">Required</span></div>
+              <div className="task-row"><div className="task-copy"><strong>Production deployment or merge</strong><span>Preview and checks first; owner approval before release</span></div><span className="task-status">Required</span></div>
+              <div className="task-row"><div className="task-copy"><strong>Refunds and payout changes</strong><span>Never execute autonomously</span></div><span className="task-status">Required</span></div>
+              <div className="task-row"><div className="task-copy"><strong>Account and security settings</strong><span>Require explicit owner confirmation</span></div><span className="task-status">Required</span></div>
+            </div></section>
+            <div className="notice-bar"><div className="notice-symbol"><CircleHelp size={16}/></div><div><strong>Implementation status</strong><span>This screen documents the approval policy. Server-side permission checks and an auditable approval workflow are still to be built and tested.</span></div></div>
+          </>
+        ) : active === "Tasks & workflows" ? (
+          <>
+            <div className="welcome-row"><div><div className="eyebrow"><Workflow size={14}/> WORK QUEUE</div><h1>Tasks & <span>workflows.</span></h1><p>Saved tasks returned by the currently connected runtime.</p></div></div>
+            <section className="panel-card"><div className="panel-heading"><div><h3>Task history</h3><p>{token ? "Loaded from the connected API." : "Sign in to load private task records."}</p></div><span className="step-count">{tasks.length} RECORDS</span></div>
+              {tasks.length===0 ? <p className="empty-state">No task records are available in this session.</p> : <div className="task-list">{tasks.map(task=><div className="task-row" key={task.id}><div className="task-copy"><strong>{task.title}</strong><span>{new Date(task.created_at).toLocaleString()} · {task.priority}</span></div><span className={`task-status ${task.status}`}>{task.status.replace("_"," ")}</span></div>)}</div>}
+            </section>
+          </>
+        ) : active === "AI Team" ? (
+          <>
+            <div className="welcome-row"><div><div className="eyebrow"><Bot size={14}/> SPECIALIST ROSTER</div><h1>Your AI <span>team.</span></h1><p>Agent records returned by the connected API.</p></div></div>
+            <section className="panel-card"><div className="panel-heading"><div><h3>Specialists</h3><p>Only returned records are shown.</p></div><span className="step-count">{agents.length} AGENTS</span></div>
+              {agents.length===0 ? <p className="empty-state">No agent roster is available in this session.</p> : <div className="agent-list">{agents.map(agent=><div className="agent-row" key={agent.id}><div className="agent-avatar violet">{agent.name.split(" ").map(x=>x[0]).join("").slice(0,2)}</div><div className="agent-copy"><strong>{agent.name}</strong><span>{agent.agent_role}</span></div><span className="ready-tag">{agent.status}</span></div>)}</div>}
+            </section>
+          </>
+        ) : (
+          <>
+            <div className="welcome-row"><div><div className="eyebrow"><FolderGit2 size={14}/> {active.toUpperCase()}</div><h1>{active} <span>workspace.</span></h1><p>This module is not connected to a verified data source yet.</p></div></div>
+            <section className="panel-card"><div className="panel-heading"><div><h3>Not enabled yet</h3><p>We will connect this module only after its data source and permissions are ready.</p></div><span className="task-status">Pending</span></div>
+              <p className="empty-state">No project or vault records are fabricated. Existing repositories, customer files, and unrelated projects remain untouched.</p>
+            </section>
+          </>
+        )}
           <footer><span>AI OPERATIONS HQ <i>·</i> FOUNDATION 0.2.0</span><span>Evidence-led AI execution</span></footer>
         </div>
       </section>
