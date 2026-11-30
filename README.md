@@ -1,46 +1,62 @@
 # AI Operations HQ
 
-An owner-directed AI operations system that turns natural-language instructions, reference images, and files into traceable work: inspect, plan, execute, test, repair, and report.
+An owner-directed operations workspace for coordinating digital products, software, automation, and business workflows. The current rebuild removes the n8n API-key dependency and is being developed on an isolated branch.
 
-> **Current status:** Repository foundation and operating specifications only. Planned integrations must not be treated as implemented until present in code and verified.
+> **Current status:** A Next.js interface and existing Worker integration are present. The no-n8n rebuild now includes documented architecture, branch CI, and functional navigation for System Health, Security & Approvals, Tasks & Workflows, and AI Team. Durable automation, the new persistence layer, server-enforced approvals, payment processing, and end-to-end delivery are not yet implemented or verified.
 
-## Product promise
+## Product direction
 
-The owner gives an instruction and optional references. The system should:
-1. Understand the requested outcome and constraints.
-2. Inspect the connected project before changing it.
-3. Plan and delegate work to specialist agents.
+The owner should be able to:
+1. Submit a business or software task with clear constraints.
+2. Inspect existing projects before any changes.
+3. Plan and coordinate specialist work.
 4. Make changes in an isolated branch or workspace.
-5. Run relevant checks and browser tests.
-6. Repair failures and rerun checks.
-7. Save task history, artifacts, decisions, and verified learnings.
-8. Report what changed, what passed, and what remains unverified.
+5. Run relevant checks and verify outcomes.
+6. Save task history, artifacts, decisions, and audit events.
+7. Review approvals and business performance from one control center.
 
 ## Operating principles
 
 - Evidence over claims: report actions and tests only when tool results confirm them.
 - Protect existing work: inspect first, isolate changes, and preserve unrelated projects and data.
-- Require owner approval for destructive changes, production deployments, external publication, paid usage, and security-sensitive changes.
+- Require owner approval for destructive changes, production deployments, external publication, paid usage, money movement, and security-sensitive actions.
 - Use least-privilege credentials; never commit secrets or service-role keys.
-- Retain useful project knowledge with provenance, timestamps, and correction history.
-- Support mobile and desktop.
-- Deliver incrementally and avoid regressions.
+- Keep customer and business data private.
+- Support Burmese and English, mobile and desktop.
+- Prefer free tiers; stop before any paid upgrade or additional cost not approved by the owner.
+- Do not depend on n8n, a Telegram bot, or an unavailable third-party automation API key.
 
-## Initial architecture
+## No-n8n rebuild
 
-- Owner interface: chat, attachments, task timeline, approvals, and artifacts.
-- Orchestrator: intent parsing, planning, delegation, and verification.
-- Specialist agents: research, architecture, product, development, database, automation, design, QA, security, and performance.
-- Tool adapters: GitHub, deployment, database, file storage, and browser automation.
-- Execution workspace: isolated branch/workspace and preview environment.
-- Memory and audit: task events, handoffs, decisions, knowledge, test evidence, and artifacts.
+- Repository: `wwwmaung223-lgtm/ai-operations-hq`
+- Rebuild branch: `rebuild/autonomous-business-system-no-n8n`
+- Architecture: [No-n8n rebuild plan](docs/rebuild-no-n8n-architecture.md)
+- Branch validation: [Rebuild CI workflow](.github/workflows/rebuild-ci.yml)
 
-See docs/architecture.md, docs/execution-lifecycle.md, and docs/safety-and-approvals.md.
+The existing Worker and database integration is legacy infrastructure under review. It must not be described as the completed new automation engine. The dedicated Operations Supabase project is currently inactive because the account reached its Free active-project limit. No other Supabase project may be paused, deleted, or repurposed without explicit owner approval.
 
-## Repository status
+## Current application views
 
-This commit establishes product requirements and engineering guardrails. It does not claim that the autonomous execution pipeline, browser testing, or production deployment integration is complete.
+- Overview: existing AI workspace and task summary.
+- AI Team: displays only agent records returned by the connected API.
+- Tasks & Workflows: displays only task records returned by the connected API.
+- System Health: shows audited infrastructure status and known blockers.
+- Security & Approvals: documents required owner approval gates. Server-side enforcement is still pending.
+- Projects and Results Vault: intentionally marked unavailable until their data sources are implemented.
 
 ## Development
 
-Runnable application setup will be added with the first application scaffold. Never add environment files, API keys, database secrets, or customer data to this public repository.
+Requirements: Node.js 22 or newer and npm.
+
+```bash
+npm install
+npm run lint
+npm run build
+npm run dev
+```
+
+Do not add environment files, API keys, service-role keys, or customer data to this public repository.
+
+## Release policy
+
+The rebuild branch is not production. Do not merge to `main`, change production Workers, migrate databases, or deploy production without separate explicit owner approval.
